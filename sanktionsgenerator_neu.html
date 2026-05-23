@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>National Guard - Sanktionsgenerator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(42, 82, 152, 0.4);
+        }
+
+        .btn-print {
+            background: #27ae60;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-print:hover {
+            background: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-copy {
+            background: #3498db;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-copy:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-reset {
+            background: #e74c3c;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-reset:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .sanktion-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #2a5298;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .sanktion-info.show {
+            display: block;
+        }
+
+        .sanktion-info p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .sanktion-info strong {
+            color: #1e3c72;
+        }
+
+        #formularOutput {
+            display: none;
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border: 2px solid #2a5298;
+        }
+
+        #formularOutput.show {
+            display: block;
+        }
+
+        .formular {
+            background: white;
+            padding: 30px;
+            border: 2px solid #333;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .rules {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #ff9800;
+            margin-top: 20px;
+        }
+
+        .rules h3 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+
+        .rules p {
+            font-size: 0.9em;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            text-align: center;
+            border-top: 1px solid #ddd;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .content,
+            .button-group,
+            .rules,
+            .footer {
+                display: none;
+            }
+
+            #formularOutput {
+                display: block;
+                background: white;
+                border: none;
+                box-shadow: none;
+            }
+
+            .formular {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚔️ National Guard</h1>
+            <p>Sanktionsgenerator</p>
+        </header>
+
+        <div class="content">
+            <form id="sanktionsForm">
+                <div class="form-group">
+                    <label for="name">Name des Mitarbeiters *</label>
+                    <input type="text" id="name" required placeholder="z.B. Max Mustermann">
+                </div>
+
+                <div class="form-group">
+                    <label for="id">Mitarbeiter-ID *</label>
+                    <input type="number" id="id" required placeholder="z.B. 12345">
+                </div>
+
+                <div class="form-group">
+                    <label for="paragraph">Sanktionsparagraph *</label>
+                    <select id="paragraph" required>
+                        <option value="">-- Bitte wählen --</option>
+                    </select>
+                    <div id="sanktionInfo" class="sanktion-info"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="grund">Grund/Beschreibung *</label>
+                    <textarea id="grund" required placeholder="Detaillierte Beschreibung des Vorfalles..."></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-generate" id="btnGenerate">Sanktion Generieren</button>
+                    <button type="button" class="btn-copy" id="btnCopy" disabled>Kopieren</button>
+                    <button type="button" class="btn-print" id="btnPrint" disabled>Drucken</button>
+                    <button type="reset" class="btn-reset">Formular Zurücksetzen</button>
+                </div>
+            </form>
+
+            <div id="formularOutput">
+                <div id="formulaContainer"></div>
+                
+                <div class="rules">
+                    <h3>📋 Wichtige Regeln & Richtlinien</h3>
+                    <p><strong>Strike Richtlinien:</strong> Bei 3/3 Strikes droht eine sofortige fristlose Kündigung.</p>
+                    <p><strong>Strike-Abbau:</strong> Strikes können nach 7 Tagen guter Arbeit abgearbeitet werden.</p>
+                    <p><strong>Gegenbeweise:</strong> Sollte es eine fehlerhafte Sanktion geben, kann dies nur mit einer gültigen Bodycam bewiesen werden. Es werden keine Gegenbeweise ohne gültige Bodycam angenommen.</p>
+                    <p><strong>Beschwerdeverfahren:</strong> Gegenbeweise können nur bei der MP eingereicht werden. Bei Beschwerden wird sich auch an die MP gewendet.</p>
+                    <p><strong>Diskussionsverbot:</strong> Unter Sanktionen wird nicht diskutiert. Sollte es doch getan werden, folgt eine härtere Sanktion.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© Made by Kevin Miller | 529 Vize General</p>
+        </div>
+    </div>
+
+    <script>
+        const sanctions = {
+            '§1': {
+                name: '§1 - Weitergaben von internen Informationen an Dritte',
+                punishment: 'Kündigung'
+            },
+            '§2': {
+                name: '§2 - Diebstahl / Verkauf von Government Eigentum (Waffen, Munition, Westen etc.)',
+                punishment: 'Kündigung'
+            },
+            '§3': {
+                name: '§3 - Unverhältnismäßiger Waffeneinsatz gegenüber anderen Personen',
+                punishment: 'Kündigung'
+            },
+            '§4': {
+                name: '§4 - Erfüllung eines Straftatbestandes (ausgenommen StVO)',
+                punishment: 'Kündigung'
+            },
+            '§5': {
+                name: '§5 - Unangemessenes Verhalten gegenüber anderen Kollegen (Einzelfall)',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§5a': {
+                name: '§5a - Unangemessenes Verhalten gegenüber der Führungsebene (Einzelfall)',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§6': {
+                name: '§6 - Wiederholt unangemessenes Verhalten gegenüber anderen Kollegen',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§6a': {
+                name: '§6a - Wiederholt unangemessenes Verhalten gegenüber der Führungsebene',
+                punishment: '80.000$ / 4 Fort Runden'
+            },
+            '§7': {
+                name: '§7 - Unangemessenes Verhalten gegenüber anderen Staatlichen Organisationen (Einzelfall)',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§8': {
+                name: '§8 - Wiederholt unangemessenes Verhalten gegenüber anderen Staatlichen Organisationen',
+                punishment: '80.000$ / 4 Fort Runden'
+            },
+            '§9': {
+                name: '§9 - Unangemessenes Verhalten in der Öffentlichkeit (Einzelfall)',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§10': {
+                name: '§10 - Wiederholt unangemessenes Verhalten in der Öffentlichkeit',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§11': {
+                name: '§11 - Verletzung der Dienstpflicht (ohne genehmigte Abmeldung) (Einzelfall)',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§11a': {
+                name: '§11a - Dienstpflichtverletzung bei mehr als 2 ignorierten Dienstantrittsaufforderungen (Einzelfall)',
+                punishment: '80.000$ / 4 Fort Runden'
+            },
+            '§12': {
+                name: '§12 - Missachtung der Dienstvorschriften',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§13': {
+                name: '§13 - Fehlverhalten beim Waffenkonvoi',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§14': {
+                name: '§14 - Befehlsverweigerung gegenüber einem Vorgesetzten',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§15': {
+                name: '§15 - Missachtung der Funkdisziplin (Einzelfall)',
+                punishment: '20.000$ / 1 Fort Runde'
+            },
+            '§16': {
+                name: '§16 - Wiederholte Missachtung der Funkdisziplin',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§17': {
+                name: '§17 - Abstellen von nicht einsatzbereiten Fahrzeugen (Luft- sowie Bodenfahrzeuge)',
+                punishment: '20.000$ / 1 Fort Runde'
+            },
+            '§18': {
+                name: '§18 - Missachtung von Event-Regeln',
+                punishment: '80.000$ / 4 Fort Runden'
+            },
+            '§19': {
+                name: '§19 - Erledigen privater Angelegenheiten im Dienst (Ohne Genehmigung)',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§20': {
+                name: '§20 - Einmalige Missachtung der Ausrüstung, Fahrzeug, Uniform-Ordnung (Gefahrensituationen können Ausnahmen bilden)',
+                punishment: '20.000$ / 1 Fort Runde'
+            },
+            '§20a': {
+                name: '§20a - Wiederholte Missachtung der Ausrüstung, Fahrzeug, Uniform-Ordnung (Gefahrensituationen können Ausnahmen bilden)',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§21': {
+                name: '§21 - Missachtung von Flugverbot',
+                punishment: '100.000$ / 5 Fort Runden'
+            },
+            '§21a': {
+                name: '§21a - Fliegen ohne Flugprüfung',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§22': {
+                name: '§22 - Abteilungsfremde Aktionen ohne Genehmigung durchführen',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§23': {
+                name: '§23 - Nicht Meldung eines Dienstvergehens eines Kollegen',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§24': {
+                name: '§24 - Nichteinhalten der Einsatzbereitschaft für Events',
+                punishment: '40.000$ / 2 Fort Runden'
+            },
+            '§25': {
+                name: '§25 - Unvollständige Ausrüstung bei Events',
+                punishment: '20.000$ / 1 Fort Runde'
+            },
+            '§26': {
+                name: '§26 - Nichteinhalten der Disziplin und Umgangsformen',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§27': {
+                name: '§27 - Nicht Entfernen von Gesichts- / Mauertattoos innerhalb von 24 Stunden',
+                punishment: '200.000$ und Suspendierung'
+            },
+            '§27a': {
+                name: '§27a - Nicht Entfernen von Gesichts- / Mauertattoos innerhalb von 24 Stunden (Wiederholung)',
+                punishment: 'Kündigung'
+            },
+            '§28': {
+                name: '§28 - Weitergabe von Modul-Prüfungsantworten',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§28a': {
+                name: '§28a - Handel mit Modul-Prüfungsantworten',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§28b': {
+                name: '§28b - Bestehenlassen eines Prüflings ohne ernsthafte Ausführung der Modulprüfung',
+                punishment: '80.000$ / 4 Fort Runden'
+            },
+            '§28c': {
+                name: '§28c - Sonstige nicht aufgeführte Verstöße (kann nur durch den Generalstab verhängt werden)',
+                punishment: 'Individuell'
+            },
+            '§29': {
+                name: '§29 - Nicht Bezahlung von Sanktionen (2x Nichtbezahlung = Kündigung)',
+                punishment: 'Degradierung auf Suspended bis zur Begleichung'
+            },
+            '§30': {
+                name: '§30 - Fehlende Bodycam',
+                punishment: '60.000$ / 3 Fort Runden'
+            },
+            '§31': {
+                name: '§31 - Diskutieren unter Sanktionen',
+                punishment: '60.000$ / 3 Fort Runden'
+            }
+        };
+
+        // Dropdown füllen
+        const paragraphSelect = document.getElementById('paragraph');
+        Object.keys(sanctions).sort().forEach(key => {
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = sanctions[key].name;
+            paragraphSelect.appendChild(option);
+        });
+
+        // Event Listener
+        paragraphSelect.addEventListener('change', function() {
+            const sanktionInfo = document.getElementById('sanktionInfo');
+            if (this.value) {
+                const sanktion = sanctions[this.value];
+                sanktionInfo.innerHTML = `<p><strong>Strafe:</strong> ${sanktion.punishment}</p>`;
+                sanktionInfo.classList.add('show');
+            } else {
+                sanktionInfo.classList.remove('show');
+            }
+        });
+
+        document.getElementById('btnGenerate').addEventListener('click', function() {
+            const name = document.getElementById('name').value.trim();
+            const id = document.getElementById('id').value.trim();
+            const paragraph = document.getElementById('paragraph').value;
+            const grund = document.getElementById('grund').value.trim();
+
+            if (!name || !id || !paragraph || !grund) {
+                alert('Bitte füllen Sie alle Felder aus!');
+                return;
+            }
+
+            const sanktion = sanctions[paragraph];
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString('de-DE');
+
+            const formularContent = `NATIONAL GUARD - SANKTIONSFORMULAR
+═══════════════════════════════════════════════════════
+Datum: ${formattedDate}
+
+Name: ${name}
+ID: ${id}
+Grund: ${grund}
+Paragraph: ${paragraph}
+Strafe: ${sanktion.punishment}
+
+═══════════════════════════════════════════════════════
+RICHTLINIEN:
+✓ 3 Strikes = sofortige fristlose Kündigung
+✓ Strikes nach 7 Tagen guter Arbeit abgearbeitet
+✓ Gegenbeweise nur mit gültiger Bodycam bei MP
+✓ Unter Sanktionen nicht diskutieren!
+═══════════════════════════════════════════════════════`;
+
+            const outputDiv = document.getElementById('formularOutput');
+            const formulaContainer = document.getElementById('formulaContainer');
+            formulaContainer.innerHTML = `<div class="formular">${formularContent}</div>`;
+            outputDiv.classList.add('show');
+            document.getElementById('btnPrint').disabled = false;
+            document.getElementById('btnCopy').disabled = false;
+            window.scrollTo(0, document.querySelector('#formularOutput').offsetTop - 100);
+        });
+
+        document.getElementById('btnCopy').addEventListener('click', function() {
+            const formularText = document.querySelector('.formular').textContent;
+            navigator.clipboard.writeText(formularText).then(() => {
+                const originalText = this.textContent;
+                this.textContent = '✓ Kopiert!';
+                setTimeout(() => {
+                    this.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('Fehler beim Kopieren: ' + err);
+            });
+        });
+
+        document.getElementById('btnPrint').addEventListener('click', function() {
+            window.print();
+        });
+
+        document.getElementById('sanktionsForm').addEventListener('reset', function() {
+            document.getElementById('sanktionInfo').classList.remove('show');
+            document.getElementById('formularOutput').classList.remove('show');
+            document.getElementById('btnPrint').disabled = true;
+            document.getElementById('btnCopy').disabled = true;
+        });
+    </script>
+</body>
+</html>
